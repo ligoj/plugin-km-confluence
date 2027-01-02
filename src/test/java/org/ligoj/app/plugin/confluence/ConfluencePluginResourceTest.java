@@ -5,6 +5,7 @@ package org.ligoj.app.plugin.confluence;
 
 import jakarta.transaction.Transactional;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -89,7 +91,7 @@ class ConfluencePluginResourceTest extends AbstractServerTest {
 	void getLastVersion() {
 		final var lastVersion = resource.getLastVersion();
 		Assertions.assertNotNull(lastVersion);
-		Assertions.assertTrue(lastVersion.compareTo("5.8.0") > 0);
+		Assertions.assertTrue(Integer.parseInt(StringUtils.substringBefore(lastVersion, ".")) >= 9, lastVersion);
 	}
 
 	@Test
@@ -154,7 +156,7 @@ class ConfluencePluginResourceTest extends AbstractServerTest {
 
 		final var parameters = pvResource.getNodeParameters("service:km:confluence:dig");
 		parameters.put(ConfluencePluginResource.PARAMETER_SPACE, "SPACE");
-		Assertions.assertThrows(IOException.class, () -> resource.validateSpace(parameters));
+		Assertions.assertThrows(JacksonException.class, () -> resource.validateSpace(parameters));
 	}
 
 	@Test
